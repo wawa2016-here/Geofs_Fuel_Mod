@@ -1,6 +1,8 @@
 (function(){
   let old = document.getElementById('customFuelMod');
   if(old) old.remove();
+  let oldBtn = document.getElementById('cf-bottom-btn');
+  if(oldBtn) oldBtn.remove();
 
   function getMaxFuel(){
     try {
@@ -19,7 +21,8 @@
   let ui = document.createElement('div');
   ui.id = 'customFuelMod';
   Object.assign(ui.style, {
-    position: 'fixed', bottom: '65px', left: '15px', zIndex: '999999',
+    display: 'none',
+    position: 'fixed', bottom: '50px', left: '15px', zIndex: '999999',
     background: 'rgba(18, 22, 29, 0.92)', color: '#fff',
     fontFamily: 'Arial, sans-serif', fontSize: '12px',
     padding: '12px 14px', borderRadius: '10px', width: '275px',
@@ -53,6 +56,36 @@
     <div id="cf-msg" style="margin-top:6px;font-size:11px;color:#ffb74d;min-height:14px;"></div>
   `;
   document.body.appendChild(ui);
+
+  let bottomBar = document.querySelector('.geofs-ui-bottom');
+  let toggleBtn = document.createElement('button');
+  toggleBtn.id = 'cf-bottom-btn';
+  toggleBtn.className = 'mdl-button mdl-js-button geofs-f-standard-ui';
+  toggleBtn.innerText = 'FUEL';
+  Object.assign(toggleBtn.style, {
+    color: '#fff',
+    fontWeight: 'bold',
+    padding: '0 10px'
+  });
+
+  if(bottomBar){
+    bottomBar.insertBefore(toggleBtn, bottomBar.children[4] || null);
+  } else {
+    Object.assign(toggleBtn.style, {
+      position: 'fixed', bottom: '10px', left: '15px', zIndex: '999999',
+      background: 'rgba(18, 22, 29, 0.92)', borderRadius: '5px'
+    });
+    document.body.appendChild(toggleBtn);
+  }
+
+  toggleBtn.onclick = () => {
+    let isOpen = ui.style.display === 'block';
+    ui.style.display = isOpen ? 'none' : 'block';
+    if(!isOpen){
+      let rect = toggleBtn.getBoundingClientRect();
+      ui.style.left = Math.max(10, rect.left) + 'px';
+    }
+  };
 
   const elPct = document.getElementById('cf-pct');
   const elBar = document.getElementById('cf-bar');
@@ -192,6 +225,7 @@
     elBar.style.background = pct > 30 ? '#4caf50' : (pct > 12 ? '#ff9800' : '#f44336');
     elKg.innerText = `${Math.round(state.fuel).toLocaleString()} / ${state.maxFuel.toLocaleString()} kg`;
     elBurn.innerText = Math.round(totalLossPerSec * 60).toLocaleString() + ' kg/m';
+    toggleBtn.innerText = `FUEL ${Math.round(pct)}%`;
 
     if(state.fuel <= 0){
       elTime.innerText = '0 min (EMPTY)';
